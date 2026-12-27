@@ -24,6 +24,9 @@
             'copy_section_with_products/static/src/js/section_and_note_fields_backend.js',
             'copy_section_with_products/static/src/xml/section_and_note_fields_backend.xml',
         ],
+        'web.assets_tests': [
+            'copy_section_with_products/static/tests/tours/*.js',
+        ],
     },
     'images': ['static/description/banner.png'],
 
