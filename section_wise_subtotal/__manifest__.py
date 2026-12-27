@@ -25,24 +25,21 @@
 ###############################################################################
 {
     'name': 'Section Wise Subtotal',
-    'version': '18.0.1.0.0',
+    'version': '19.0.1.0.0',
     'category': 'Sales,Purchases',
-    'summary': 'Section wise subtotal in the order line',
-    'description': 'This module help you section wise subtotal in order '
-                   'lines of sale and purchase'
-                   'with a fix from Gammadata for sale_quotation templates',
+    'summary': 'Section wise subtotal in purchase orders',
+    'description': 'Shows the subtotal of a section in purchase orders. Quotations '
+                   'and invoices show it without this module. Lines of quotation '
+                   'templates without a description get the product name.',
     'author': 'Cybrosys Techno Solutions + Gammadata',
     'company': 'Cybrosys Techno Solutions + Gammadata',
     'maintainer': 'Cybrosys Techno Solutions + Gammadata',
     'website': 'https://www.cybrosys.com, https://www.gammadata.de',
     'depends': ['sale_management', 'purchase'],
     'data': [
-        'views/sale_order_template_views.xml',
+        'views/purchase_order_views.xml',
     ],
     'assets': {
-        'web.assets_backend': [
-            'section_wise_subtotal/static/src/js/section_wise_subtotal.js',
-        ],
         'web.assets_tests': [
             'section_wise_subtotal/static/tests/tours/*.js',
         ],

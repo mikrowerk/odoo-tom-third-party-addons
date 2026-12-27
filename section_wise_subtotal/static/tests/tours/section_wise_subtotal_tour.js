@@ -38,3 +38,22 @@ registry.category("web_tour.tours").add("section_wise_subtotal_sale", {
         { content: "Saved", trigger: ".o_form_saved" },
     ],
 });
+
+registry.category("web_tour.tours").add("section_wise_subtotal_duplicate", {
+    steps: () => [
+        ...checks,
+        {
+            content: "Open the menu of the section",
+            trigger: `${section(0)} .o_list_section_options button`,
+            run: "click",
+        },
+        {
+            content: "Duplicate",
+            trigger: '.o-dropdown--menu .o-dropdown-item:contains("Duplicate")',
+            run: "click",
+        },
+        check(1, "230.00"),
+        { content: "Save", trigger: ".o_form_button_save", run: "click" },
+        { content: "Saved", trigger: ".o_form_saved" },
+    ],
+});

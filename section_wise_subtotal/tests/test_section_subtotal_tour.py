@@ -10,6 +10,7 @@ class TestSectionSubtotalTour(AccountTestInvoicingCommon, HttpCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        cls.env.user.group_ids |= cls.env.ref("sales_team.group_sale_manager")
         cls.user = new_test_user(
             cls.env,
             login="section_user",
@@ -41,11 +42,10 @@ class TestSectionSubtotalTour(AccountTestInvoicingCommon, HttpCase):
             line("Line B1", 3, 10),
             {"display_type": "line_section", "name": "Section C"},
         ]
-        tax_field = {"product_qty": "taxes_id", "quantity": "tax_ids"}.get(quantity_field, "tax_id")
         for index, row in enumerate(rows):
             row["sequence"] = 10 + index
             if "product_id" in row:
-                row[tax_field] = [(5, 0, 0)]
+                row["tax_ids"] = [(5, 0, 0)]
             elif quantity_field == "product_qty":
                 row["product_qty"] = 0
         return [(0, 0, row) for row in rows]
@@ -77,3 +77,36 @@ class TestSectionSubtotalTour(AccountTestInvoicingCommon, HttpCase):
             }
         )
         self._start(invoice, "account.action_move_out_invoice_type", "section_wise_subtotal_check")
+
+    def test_duplicate_section(self):
+        """The core function replaces copy_section_with_products.
+
+        The browser copies the fields it displays: without the right to see discounts, the copy has none.
+        """
+        self.user.group_ids |= self.env.ref("sale.group_discount_per_so_line")
+        taxes = self.env["account.tax"].create(
+            [{"name": f"Section tax {amount}", "amount": amount, "type_tax_use": "sale"} for amount in (7, 19)]
+        )
+        lines = self._lines("product_uom_qty")
+        lines[1][2]["tax_ids"] = [(6, 0, taxes.ids)]
+        order = self.env["sale.order"].create(
+            {"partner_id": self.partner_a.id, "user_id": self.user.id, "order_line": lines}
+        )
+        self._start(order, "sale.action_quotations", "section_wise_subtotal_duplicate")
+        self.env.invalidate_all()
+        values = [
+            (
+                line.display_type,
+                line.name,
+                line.product_id,
+                line.product_uom_qty,
+                line.price_unit,
+                line.discount,
+                line.tax_ids,
+                line.price_subtotal,
+            )
+            for line in order.order_line.sorted("sequence")
+        ]
+        self.assertEqual(len(values), 11)
+        self.assertEqual(values[4:8], values[:4])
+        self.assertEqual(order.amount_untaxed, 490)
