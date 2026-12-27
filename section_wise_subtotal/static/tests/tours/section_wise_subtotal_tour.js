@@ -1,35 +1,40 @@
-/** @odoo-module **/
-
 import { registry } from "@web/core/registry";
 
-const row = (name) => `.o_data_row:contains("${name}")`;
-const check = (name, amount) => ({
-    content: `${name} shows ${amount}`,
-    trigger: `${row(name)} td[name="price_subtotal"]:not(.o_hidden):contains("${amount}")`,
-    isCheck: true,
+// From 18 on, the title of a section is the value of an input, so rows are found by their position.
+const section = (index) => `.o_data_row.o_is_line_section:eq(${index})`;
+const lineB1 = ".o_data_row:not(.o_is_line_section):not(.o_is_line_note):eq(2)";
+const check = (index, amount) => ({
+    content: `Section ${index} shows ${amount}`,
+    trigger: `${section(index)} td[name="price_subtotal"]:not(.o_hidden):contains("${amount}")`,
 });
-// The cell shows "$\u00a00.00". The non-breaking space keeps "0.00" from matching "30.00".
-const checks = [check("Section A", "230.00"), check("Section B", "30.00"), check("Section C", "\u00a00.00")];
+// The currency sign keeps "0.00" from matching "30.00".
+const checks = [check(0, "230.00"), check(1, "30.00"), check(2, "$ 0.00")];
 
 registry.category("web_tour.tours").add("section_wise_subtotal_check", {
-    test: true,
     steps: () => checks,
 });
 
 registry.category("web_tour.tours").add("section_wise_subtotal_sale", {
-    test: true,
     steps: () => [
         ...checks,
-        { content: "Edit the quantity", trigger: `${row("Line B1")} td[name="product_uom_qty"]` },
+        {
+            content: "Edit the quantity",
+            trigger: `${lineB1} td[name="product_uom_qty"]`,
+            run: "click",
+        },
         {
             content: "Set the quantity to 5",
             trigger: '.o_selected_row td[name="product_uom_qty"] input',
-            run: "text 5",
+            run: "edit 5",
         },
-        { content: "Leave the row", trigger: `${row("Section C")} td[name="price_subtotal"]` },
-        check("Section B", "50.00"),
-        check("Section A", "230.00"),
-        { content: "Save", trigger: ".o_form_button_save" },
-        { content: "Saved", trigger: ".o_form_saved", isCheck: true },
+        {
+            content: "Leave the row",
+            trigger: `${section(2)} td[name="price_subtotal"]`,
+            run: "click",
+        },
+        check(1, "50.00"),
+        check(0, "230.00"),
+        { content: "Save", trigger: ".o_form_button_save", run: "click" },
+        { content: "Saved", trigger: ".o_form_saved" },
     ],
 });

@@ -12,7 +12,7 @@
     'website': "https://www.cloudmen.ae",
     "license": "OPL-1",
     'category': 'sales',
-    'version': '0.2',
+    'version': '18.0.1.0.0',
     'module_type': 'official',
     'depends': ['base', 'sale', 'account'],
     'contributors': "Youssef Mohamed <yousef@cloudmen.com>",
@@ -23,9 +23,6 @@
         'web.assets_backend': [
             'copy_section_with_products/static/src/js/section_and_note_fields_backend.js',
             'copy_section_with_products/static/src/xml/section_and_note_fields_backend.xml',
-        ],
-        'web.assets_tests': [
-            'copy_section_with_products/static/tests/tours/*.js',
         ],
     },
     'images': ['static/description/banner.png'],

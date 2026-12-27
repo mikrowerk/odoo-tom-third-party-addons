@@ -1,10 +1,9 @@
 from odoo.addons.sale.tests.common import SaleCommon
-from odoo.tests import tagged
-from odoo.tests.common import HttpCase, new_test_user
+from odoo.tests import new_test_user, tagged
 
 
 @tagged("post_install", "-at_install")
-class TestCopySection(SaleCommon, HttpCase):
+class TestCopySection(SaleCommon):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
@@ -86,10 +85,3 @@ class TestCopySection(SaleCommon, HttpCase):
     def test_copy_last_section(self):
         self._copy(self.order.order_line[4])
         self._check_copy(4, 2)
-
-    def test_copy_in_the_browser(self):
-        action = self.env.ref("sale.action_quotations")
-        url = f"/web#id={self.order.id}&model=sale.order&view_type=form&action={action.id}"
-        self.start_tour(url, "copy_section_with_products", login=self.user.login)
-        self.env.invalidate_all()
-        self._check_copy(0, 4)

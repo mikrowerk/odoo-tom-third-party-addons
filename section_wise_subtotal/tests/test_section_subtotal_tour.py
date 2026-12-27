@@ -52,7 +52,7 @@ class TestSectionSubtotalTour(AccountTestInvoicingCommon, HttpCase):
 
     def _start(self, record, action, tour):
         action = self.env.ref(action)
-        url = f"/web#id={record.id}&model={record._name}&view_type=form&action={action.id}"
+        url = f"/odoo/action-{action.id}/{record.id}"
         self.start_tour(url, tour, login=self.user.login)
 
     def test_sale_order(self):
