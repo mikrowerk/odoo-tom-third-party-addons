@@ -25,7 +25,7 @@
 ###############################################################################
 {
     'name': 'Section Wise Subtotal',
-    'version': '17.0.1.0.0',
+    'version': '18.0.1.0.0',
     'category': 'Sales,Purchases',
     'summary': 'Section wise subtotal in the order line',
     'description': 'This module help you section wise subtotal in order '
@@ -42,6 +42,9 @@
     'assets': {
         'web.assets_backend': [
             'section_wise_subtotal/static/src/js/section_wise_subtotal.js',
+        ],
+        'web.assets_tests': [
+            'section_wise_subtotal/static/tests/tours/*.js',
         ],
     },
     'images': ['static/description/banner.jpg'],

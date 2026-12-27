@@ -52,14 +52,12 @@ patch(SectionAndNoteListRenderer.prototype,{
     getColumns(record) {
     /*Check whether we select Line section or Line note and call
      the corresponding function*/
-        const columns = this.state.columns;
+        const columns = this.columns;
         if (this.isSectionOrNote(record)) {
             if(record.data.display_type == 'line_note'){
-                const columns = this.state.columns;
                 return this.getSectionColumns(columns);
             }
             else{
-                const columns = this.state.columns;
                 return this.getSubtotalSectionColumns(columns);
             }
         }
