@@ -43,6 +43,9 @@
         'web.assets_backend': [
             'section_wise_subtotal/static/src/js/section_wise_subtotal.js',
         ],
+        'web.assets_tests': [
+            'section_wise_subtotal/static/tests/tours/*.js',
+        ],
     },
     'images': ['static/description/banner.jpg'],
     'license': 'AGPL-3',
