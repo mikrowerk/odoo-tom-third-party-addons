@@ -51,6 +51,8 @@ class TestSectionSubtotalTour(AccountTestInvoicingCommon, HttpCase):
         return [(0, 0, row) for row in rows]
 
     def _start(self, record, action, tour):
+        if "subject" in record._fields:  # required by jobcontrol
+            record.subject = "Section subtotal"
         action = self.env.ref(action)
         url = f"/odoo/action-{action.id}/{record.id}"
         self.start_tour(url, tour, login=self.user.login)
