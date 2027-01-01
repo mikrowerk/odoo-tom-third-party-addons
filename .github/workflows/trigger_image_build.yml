@@ -1,0 +1,36 @@
+# Starts the image build after a merge to a candidate or production branch (TOM-298).
+# The images are built in mikrowerk/odoo-app-image-builds. The secret IMAGE_BUILD_TOKEN may only start workflows there.
+name: Trigger image build
+
+on:
+  push:
+    branches:
+      - 'releases/[0-9][0-9]-candidate'
+      - 'main-[0-9][0-9]'
+    paths-ignore:
+      - '.features/**'
+      - '.update/**'
+      - '**.md'
+
+permissions: {}
+
+jobs:
+  trigger:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start the build
+        env:
+          GH_TOKEN: ${{ secrets.IMAGE_BUILD_TOKEN }}
+          REASON: ${{ github.event.repository.name }}
+        run: |
+          case "${GITHUB_REF_NAME}" in
+            releases/*-candidate) channel=candidate; version="${GITHUB_REF_NAME:9:2}" ;;
+            main-*) channel=release; version="${GITHUB_REF_NAME:5:2}" ;;
+            *) echo "unexpected branch ${GITHUB_REF_NAME}" >&2; exit 1 ;;
+          esac
+          if [[ -z "${GH_TOKEN}" ]]; then
+            echo "::error::Secret IMAGE_BUILD_TOKEN is missing, see README.md in odoo-app-image-builds"
+            exit 1
+          fi
+          gh workflow run build.yml --repo mikrowerk/odoo-app-image-builds --ref main \
+            --field "version=${version}" --field "channel=${channel}" --field "reason=${REASON}@${GITHUB_SHA:0:7}"
